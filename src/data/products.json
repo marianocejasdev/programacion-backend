@@ -1,0 +1,13 @@
+[
+  {
+    "id": 1,
+    "title": "Producto 1",
+    "description": "Demo",
+    "code": "A1",
+    "price": 100,
+    "status": true,
+    "stock": 10,
+    "category": "test",
+    "thumbnails": []
+  }
+]
