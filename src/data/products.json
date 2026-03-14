@@ -9,5 +9,10 @@
     "stock": 10,
     "category": "test",
     "thumbnails": []
+  },
+  {
+    "id": 2,
+    "title": "Teclado Logitech MX",
+    "price": "999"
   }
 ]

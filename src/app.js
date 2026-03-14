@@ -1,14 +1,53 @@
-import express from "express";
-import productsRouter from "./routes/products.router.js";
-import cartsRouter from "./routes/carts.router.js";
+import express from "express"
+import { engine } from "express-handlebars"
+import { Server } from "socket.io"
+import http from "http"
 
-const app = express();
+import productsRouter from "./routes/products.router.js"
+import cartsRouter from "./routes/carts.router.js"
+import viewsRouter from "./routes/views.router.js"
 
-app.use(express.json());
+const app = express()
+const server = http.createServer(app)
+const io = new Server(server)
 
-app.use("/api/products", productsRouter);
-app.use("/api/carts", cartsRouter);
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+app.use(express.static("./src/public"))
 
-app.listen(8080, () => {
-    console.log("Servidor activo en 8080");
-});
+app.engine("handlebars", engine())
+app.set("view engine", "handlebars")
+app.set("views", "./src/views")
+
+app.use("/api/products", productsRouter)
+app.use("/api/carts", cartsRouter)
+app.use("/", viewsRouter)
+
+server.listen(8080, () => {
+    console.log("Servidor activo en 8080")
+})
+
+import ProductManager from "./managers/ProductManager.js"
+
+const manager = new ProductManager("./src/data/products.json")
+
+io.on("connection", async socket => {
+
+    console.log("cliente conectado")
+
+    socket.emit("updateProducts", await manager.getAll())
+
+    socket.on("createProduct", async data => {
+
+        await manager.add(data)
+
+        io.emit("updateProducts", await manager.getAll())
+    })
+
+    socket.on("deleteProduct", async id => {
+
+        await manager.delete(id)
+
+        io.emit("updateProducts", await manager.getAll())
+    })
+})
