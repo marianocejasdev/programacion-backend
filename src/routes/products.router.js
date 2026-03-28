@@ -1,30 +1,66 @@
 import { Router } from "express";
-import ProductManager from "../managers/ProductManager.js";
+import Product from "../models/Product.model.js";
 
 const router = Router();
-const manager = new ProductManager("./src/data/products.json");
 
 router.get("/", async (req, res) => {
-    res.json(await manager.getAll());
-});
 
-router.get("/:pid", async (req, res) => {
-    const p = await manager.getById(req.params.pid);
-    p ? res.json(p) : res.sendStatus(404);
+    let { limit = 10, page = 1, sort, query } = req.query;
+
+    limit = parseInt(limit);
+    page = parseInt(page);
+
+    let filter = {};
+
+    if (query) {
+        if (query === "true" || query === "false") {
+            filter.status = query === "true";
+        } else {
+            filter.category = query;
+        }
+    }
+
+    let sortOption = {};
+    if (sort === "asc") sortOption.price = 1;
+    if (sort === "desc") sortOption.price = -1;
+
+    const result = await Product.paginate(filter, {
+        limit,
+        page,
+        sort: sortOption
+    });
+
+    res.json({
+        status: "success",
+        payload: result.docs,
+        totalPages: result.totalPages,
+        prevPage: result.prevPage,
+        nextPage: result.nextPage,
+        page: result.page,
+        hasPrevPage: result.hasPrevPage,
+        hasNextPage: result.hasNextPage,
+        prevLink: result.hasPrevPage ? `?page=${result.prevPage}` : null,
+        nextLink: result.hasNextPage ? `?page=${result.nextPage}` : null
+    });
 });
 
 router.post("/", async (req, res) => {
-    res.json(await manager.add(req.body));
+    const product = await Product.create(req.body);
+    res.json(product);
 });
 
 router.put("/:pid", async (req, res) => {
-    const r = await manager.update(req.params.pid, req.body);
-    r ? res.json(r) : res.sendStatus(404);
+    const product = await Product.findByIdAndUpdate(
+        req.params.pid,
+        req.body,
+        { new: true }
+    );
+    res.json(product);
 });
 
 router.delete("/:pid", async (req, res) => {
-    await manager.delete(req.params.pid);
-    res.send("ok");
+    await Product.findByIdAndDelete(req.params.pid);
+    res.send("deleted");
 });
 
 export default router;

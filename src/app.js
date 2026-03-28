@@ -3,6 +3,12 @@ import { engine } from "express-handlebars"
 import { Server } from "socket.io"
 import http from "http"
 
+import mongoose from "mongoose";
+
+mongoose.connect("mongodb+srv://mariano:1234@cluster0.gpyi1xr.mongodb.net/ecommerce")
+    .then(() => console.log("Mongo conectado"))
+    .catch(err => console.log(err));
+
 import productsRouter from "./routes/products.router.js"
 import cartsRouter from "./routes/carts.router.js"
 import viewsRouter from "./routes/views.router.js"

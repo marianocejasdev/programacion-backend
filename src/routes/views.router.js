@@ -1,17 +1,29 @@
-import { Router } from "express"
-import ProductManager from "../managers/ProductManager.js"
+import { Router } from "express";
+import Product from "../models/Product.model.js";
 
-const router = Router()
-const manager = new ProductManager("./src/data/products.json")
+const router = Router();
 
-router.get("/", async (req, res) => {
-    const products = await manager.getAll()
-    res.render("home", { products })
-})
+router.get("/products", async (req, res) => {
 
-router.get("/realtimeproducts", async (req, res) => {
-    const products = await manager.getAll()
-    res.render("realTimeProducts", { products })
-})
+    let { page = 1 } = req.query;
 
-export default router
+    const result = await Product.paginate({}, { page, limit: 10 });
+
+    res.render("products", {
+        products: result.docs,
+        hasNextPage: result.hasNextPage,
+        hasPrevPage: result.hasPrevPage,
+        nextPage: result.nextPage,
+        prevPage: result.prevPage
+    });
+});
+
+router.get("/carts/:cid", async (req, res) => {
+
+    const cart = await Cart.findById(req.params.cid)
+        .populate("products.product");
+
+    res.render("cart", { cart });
+});
+
+export default router;

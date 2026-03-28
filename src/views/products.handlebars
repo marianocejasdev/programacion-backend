@@ -1,0 +1,15 @@
+<h1>Productos</h1>
+
+{{#each products}}
+<div>
+    {{this.title}} - ${{this.price}}
+</div>
+{{/each}}
+
+{{#if hasPrevPage}}
+<a href="?page={{prevPage}}">Anterior</a>
+{{/if}}
+
+{{#if hasNextPage}}
+<a href="?page={{nextPage}}">Siguiente</a>
+{{/if}}
